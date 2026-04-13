@@ -10,13 +10,39 @@ import Shipping from '@pages/Shipping';
 import Contact from '@pages/Contact';
 import NotFound from '@pages/NotFound';
 
+const GA_MEASUREMENT_ID = process.env.REACT_APP_GA_MEASUREMENT_ID;
+
+if (!GA_MEASUREMENT_ID) {
+  console.warn('GA_MEASUREMENT_ID is not set');
+}
+
 export const LanguageContext = createContext();
 
 function App() {
   const [language, setLanguage] = useState(Cookies.get('language') || 'en-GB');
   return (
     <>
-      <Helmet htmlAttributes={{ lang: language }} />
+      <Helmet>
+        <html lang={language} />
+        <link rel="canonical" href="https://taxidermypoland.com" />
+
+        {GA_MEASUREMENT_ID && (
+          <>
+            <script
+              async
+              src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+            />
+            <script>
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', '${GA_MEASUREMENT_ID}');
+              `}
+            </script>
+          </>
+        )}
+      </Helmet>
       <RouterProvider
         router={createBrowserRouter([
           {
